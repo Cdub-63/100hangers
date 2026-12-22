@@ -56,6 +56,10 @@ The database is the source of truth for the rules, the same way a Kubernetes Res
 
 The app shows that message as is. Tested against Postgres 16: photo-only insert, Flex blocks 111, Strict blocks 101, restore at the cap is blocked, removal without a reason is blocked, and a second user sees nothing.
 
+### Functions and the API
+
+Supabase publishes every function in `public` at `/rest/v1/rpc/<name>`, and Postgres lets everyone (`PUBLIC`) execute a new function by default. So every migration that adds a function in `public` also revokes `EXECUTE` from `public`, `anon` and `authenticated`, unless that function is meant to be an API endpoint. Triggers keep working after the revoke. If helper functions pile up, move them to a `private` schema the API doesn't expose.
+
 ## Photos
 
 Photos go to the private `item-photos` bucket under `<user id>/<uuid>.jpg`. Storage policies only allow you to read, write or delete inside your own folder. The app shrinks each photo in the browser before upload and loads them back with short-lived signed URLs.

@@ -1,0 +1,91 @@
+# Design: how 100 Hangers works
+
+This is a living doc. It describes the system as it is today and where it can go. Change it in the same PR as the code it describes.
+
+## The big picture
+
+The whole product is one rule: **you own 100 hangers, and that's it.** Everything else exists to keep that rule true and easy to live with.
+
+The setup is deliberately boring. Think of it like a homelab service before it ever sees production: one user, one managed database, one static site, and every piece defined in this repo.
+
+```mermaid
+flowchart LR
+  phone["iPhone<br/>(home screen web app)"] -->|HTTPS| pages["GitHub Pages<br/>static PWA build"]
+  phone -->|supabase-js + JWT| api["Supabase API<br/>(PostgREST + Auth)"]
+  api --> db[("Postgres<br/>items, closet_settings<br/>cap trigger + RLS")]
+  phone -->|signed upload/download| storage["Supabase Storage<br/>item-photos (private)"]
+  repo["This repo"] -->|GitHub Actions| pages
+  repo -->|supabase db push| db
+```
+
+| Layer | Today | Why |
+| --- | --- | --- |
+| Client | React + TypeScript web app, built with Vite, installable as a PWA | Runs on the iPhone from the home screen with no App Store, Xcode or developer account. One codebase works on any phone or laptop later. |
+| Hosting | GitHub Pages, deployed by GitHub Actions | Free, static, and lives next to the code. |
+| Backend | Supabase: Postgres, Auth, Storage | Managed Postgres with auth and file storage built in. No servers to run for a one-user app. |
+| Infra as code | `supabase/migrations/` for the database, `.github/workflows/` for CI and deploy, `.github/backlog.json` for the board | Nothing important is click-ops. Rebuild everything from the repo. |
+
+## Core rules, and where each one is enforced
+
+The database is the source of truth for the rules, the same way a Kubernetes ResourceQuota is enforced by the API server and not by `kubectl`. The app nags; the database says no.
+
+| Rule (his call) | Enforced in |
+| --- | --- |
+| One row in `items` = one hanger. A suit is one row, so one hanger. | Data model |
+| A photo is all it takes to add an item. | `items.photo_path` is the only required field |
+| Strict 100: item 101 is rejected. | `enforce_hanger_cap()` trigger |
+| Flex: up to 10 extra (110 max), nagging the whole time over 100. | Trigger rejects 111; app shows the nag |
+| No overflow deadline, but staying over 100 is annoying. | App (banner, nag on open) |
+| Every exit is logged: donated, sold, traded, gifted, trashed. | `items_exit_logged` check: `removed_at` and `exit_reason` go together |
+| Sizes keep the tag size as printed plus a US equivalent. | `items.tag_size` and `items.us_size` |
+| Only you can see your closet. | Row Level Security on every table and the photo bucket |
+
+## Data model (Phase 1)
+
+- **`closet_settings`**: one row per user. `mode` (`strict` or `flex`, default `flex`), `hanger_limit` (fixed at 100), `flex_overflow` (default 10, max 10). Created automatically with the first item.
+- **`items`**: `photo_path` (required), then optional `name`, `brand`, `color`, `tag_size`, `us_size`, `source`, `acquired_on`, `modifications`, `notes`. Removal sets `removed_at` and `exit_reason`; the row stays, so you have a history of what left and how.
+- **`closet_status`** (view): `hangers_used`, `hard_cap` and `mode` for the counter.
+
+### The cap trigger
+
+`enforce_hanger_cap()` runs before an insert, and before an update that brings a removed item back. It:
+
+1. Takes a per-user advisory lock, so two fast captures can't both slip in at the limit.
+2. Reads the mode and computes the hard cap (100 or 110).
+3. Counts active hangers and raises `Closet is full. Trade something out first.` if adding one would go over.
+
+The app shows that message as is. Tested against Postgres 16: photo-only insert, Flex blocks 111, Strict blocks 101, restore at the cap is blocked, removal without a reason is blocked, and a second user sees nothing.
+
+## Photos
+
+Photos go to the private `item-photos` bucket under `<user id>/<uuid>.jpg`. Storage policies only allow you to read, write or delete inside your own folder. The app shrinks each photo in the browser before upload and loads them back with short-lived signed URLs.
+
+**Open item:** iOS's "lift subject from background" is not available to web apps. For now you can lift the subject in Photos before upload, or skip it. A browser-side background remover, or the native app later, can add it.
+
+## Capture first, enrich later
+
+The biggest risk is data entry, not code. 100 items at 3 minutes each is about 5 hours, and most people quit around item 30. So adding is split like a queue:
+
+- **Capture** is fast: one photo is one hanger.
+- **Enrich** happens later, from the couch: brand, size, color and the rest.
+
+## Environments
+
+| Environment | Database | App |
+| --- | --- | --- |
+| Local | Your Supabase project, or `supabase start` if Docker is running | `npm run dev` in `web/` |
+| Prod | Your Supabase project | GitHub Pages |
+
+Keys: the Supabase URL and anon key are safe in the browser because RLS decides what they can do. The `service_role` key never goes in this repo or the app.
+
+## Where it can go later
+
+None of this is built now. It's here so today's choices don't block it.
+
+1. **Native iOS.** A SwiftUI app talking to the same Supabase backend, for the native camera, subject lifting and widgets. The schema and rules don't change, only the client.
+2. **Other stores.** Android via the same PWA, or a cross-platform shell around the web app, if it picks up.
+3. **Scale-out.** If demand ever needs it: Supabase's paid tiers first, then either AWS (RDS Postgres, S3, CloudFront, Cognito or keep Supabase Auth), or self-hosting Supabase on your own k3s cluster. Because the schema is plain Postgres migrations and the client talks to standard APIs, the move is a data migration, not a rewrite.
+
+## Decisions
+
+Architecture decisions are recorded in [`docs/adr/`](adr/). Add a new one when a choice would be hard to undo.

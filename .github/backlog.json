@@ -1,0 +1,131 @@
+{
+  "labels": [
+    { "name": "phase-1: inventory", "color": "1f6feb", "description": "Every hanger in the app, with a photo" },
+    { "name": "phase-2: categories", "color": "8250df", "description": "Category tree and filtering" },
+    { "name": "phase-3: shopping + outfits", "color": "bf3989", "description": "Do I already own this? Outfit creator" },
+    { "name": "phase-4: condition + exits", "color": "d1242f", "description": "Wear tracking, replacements, exit paths" },
+    { "name": "phase-5: marketplace", "color": "6e7781", "description": "Last, if ever" },
+    { "name": "area: backend", "color": "0e8a16", "description": "Supabase: schema, auth, storage" },
+    { "name": "area: app", "color": "fbca04", "description": "The web app / PWA" },
+    { "name": "area: infra", "color": "5319e7", "description": "CI, deploy, everything in code" },
+    { "name": "area: data", "color": "c5def5", "description": "Loading the real closet" },
+    { "name": "epic", "color": "000000", "description": "A whole phase, broken up later" }
+  ],
+  "milestones": [
+    { "title": "Phase 1: Inventory", "description": "Done when every hanger is in and the counter matches the real closet." },
+    { "title": "Phase 2: Categories", "description": "Done when every item has a category and filtering works." },
+    { "title": "Phase 3: Shopping check + outfits", "description": "Done when it answers 'do I already own this?' in a real store." },
+    { "title": "Phase 4: Condition, replacements, exits", "description": "Done when it flags worn pieces and helps one leave." },
+    { "title": "Phase 5: Marketplace", "description": "Separate product. Last, if ever." }
+  ],
+  "issues": [
+    {
+      "title": "1. Create the Supabase project and push the schema",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: backend", "area: infra"],
+      "body": "## Why\nThe schema lives in `supabase/migrations/`, so the database is built from code, not clicked together.\n\n## What to do\n1. Create a free project at supabase.com.\n2. Install the Supabase CLI and run `supabase login`.\n3. From the repo root: `supabase link --project-ref <your-ref>` then `supabase db push`.\n\n## Done when\nThe `items` and `closet_settings` tables, the `closet_status` view and the private `item-photos` bucket show in the Supabase dashboard."
+    },
+    {
+      "title": "2. Turn on email sign-in and create your account",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: backend"],
+      "body": "## Why\nRow Level Security in the init migration only lets a signed-in user see their own rows. You need an account for that to mean anything.\n\n## What to do\n1. Supabase dashboard > Authentication: keep Email on (magic link is fine).\n2. Set the Site URL to your local dev URL now, and to the Pages URL after issue 5.\n3. Sign up once, then turn off new sign-ups so nobody else can join.\n4. Mirror those auth settings in `supabase/config.jsonc` so local matches.\n\n## Done when\nYou can sign in, and sign-ups are closed."
+    },
+    {
+      "title": "3. Prove the cap with a database test",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: backend", "area: infra"],
+      "body": "## Why\nThe cap is the product. A test keeps it from breaking quietly.\n\n## What to do\nAdd `supabase/tests/cap_test.sql` (pgTAP) covering: a photo-only insert works; Flex rejects item 111; Strict rejects item 101; removing an item needs an `exit_reason` and frees a hanger; restoring a removed item at the cap is rejected; another user sees none of your rows. Run with `supabase test db`.\n\n## Done when\n`supabase test db` passes locally. (Stretch: run it in CI.)"
+    },
+    {
+      "title": "4. Run the app locally against your Supabase project",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: app"],
+      "body": "## What to do\n1. `cd web && npm install`.\n2. Copy `.env.example` to `.env.local` and fill in the project URL and anon key.\n3. `npm run dev`.\n\n## Done when\nThe page shows `0 / 100` and says it's connected to Supabase."
+    },
+    {
+      "title": "5. Deploy to GitHub Pages and add it to your iPhone home screen",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: infra"],
+      "body": "## Why\nThis is what makes it feel like an app on your phone, with no App Store or Xcode needed yet.\n\n## What to do\n1. Repo Settings > Pages > Source: GitHub Actions. (On a free plan, Pages needs a public repo.)\n2. Add repo variables `SUPABASE_URL` and `SUPABASE_ANON_KEY`.\n3. Run the `Deploy web app to GitHub Pages` workflow.\n4. Open the URL in Safari on your iPhone > Share > Add to Home Screen.\n\n## Done when\nThe hanger icon is on your home screen and opens full screen."
+    },
+    {
+      "title": "6. Sign in from the app",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: app"],
+      "body": "## What to do\nA simple sign-in screen (email magic link) using `supabase.auth`. Keep the session so you stay signed in on the phone.\n\n## Done when\nYou sign in on your iPhone once and stay signed in."
+    },
+    {
+      "title": "7. Closet grid with the live counter",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: app"],
+      "body": "## What to do\nRead `closet_status` for the counter (like 57 / 100) and active `items` for a photo grid. Load photos with signed URLs from the private bucket.\n\n## Done when\nA few test items show in a grid with the right count."
+    },
+    {
+      "title": "8. Capture: snap a photo and save a new hanger",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: app"],
+      "body": "## Why\nA photo is all it takes to add an item.\n\n## What to do\nUse a file input with `accept=\"image/*\" capture=\"environment\"` to open the iPhone camera. Shrink the image in the browser, upload to `item-photos/<your user id>/<uuid>.jpg`, then insert an `items` row with only `photo_path`.\n\n## Done when\nOne tap and one photo adds a hanger and the counter goes up."
+    },
+    {
+      "title": "9. Rapid capture: 10 photos in a row",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: app"],
+      "body": "## Why\nData entry is the biggest risk. Capture fast now, enrich later.\n\n## What to do\nA capture mode that loops: shoot, save in the background, shoot again. Show a running count and any failures.\n\n## Done when\nYou can add 10 hangers in about a minute."
+    },
+    {
+      "title": "10. Item detail: view and edit",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: app"],
+      "body": "## What to do\nA detail screen to edit name, brand, color, tag size (as printed), US size, source, rough date, modifications and notes.\n\n## Done when\nYou can fill in a shirt's details from the couch and they stick."
+    },
+    {
+      "title": "11. Remove an item and log how it left",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: app"],
+      "body": "## What to do\nA remove action that requires picking donated, sold, traded, gifted or trashed. It sets `removed_at` and `exit_reason`; the row stays for history.\n\n## Done when\nRemoving an item frees a hanger and the counter drops."
+    },
+    {
+      "title": "12. Cap nag and the \"closet is full\" block",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: app"],
+      "body": "## Why\nNo overflow deadline, but staying over 100 should be annoying.\n\n## What to do\n- Over 100 (Flex): a banner that stays on screen, like 104 / 100, and a nag each time the app opens.\n- At the hard cap: show the database's message (\"Closet is full. Trade something out first.\") and link to Remove.\n- A Strict / Flex switch that updates `closet_settings.mode`.\n\n## Done when\nYou can't add item 111 in Flex or 101 in Strict, and the app tells you why."
+    },
+    {
+      "title": "13. Capture every hanger you own",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: data"],
+      "body": "## Done when\nThe counter matches your real closet."
+    },
+    {
+      "title": "14. Enrich the details over a few sittings",
+      "milestone": "Phase 1: Inventory",
+      "labels": ["phase-1: inventory", "area: data"],
+      "body": "## Done when\nEvery item has at least brand, color and size. Phase 1 is done."
+    },
+    {
+      "title": "Phase 2: Categories (epic)",
+      "milestone": "Phase 2: Categories",
+      "labels": ["phase-2: categories", "epic"],
+      "body": "Sort the closet into tops, bottoms and outerwear, then finer types (short sleeve, long sleeve, shorts, pants).\n\n- One `categories` table where each row can point to a parent.\n- Assign each item a category; filter the grid by category.\n\nDone when you can filter to \"long sleeve tops\" and see the right pieces. Break into small issues when Phase 1 is done."
+    },
+    {
+      "title": "Phase 3: Shopping check and outfits (epic)",
+      "milestone": "Phase 3: Shopping check + outfits",
+      "labels": ["phase-3: shopping + outfits", "epic"],
+      "body": "In a store, check a new piece against what you own, matched on category, color and pattern. Then an outfit creator.\n\nDone when it tells you something like \"you have 2 olive shirts, do you need a third?\" Photo-based matching comes later."
+    },
+    {
+      "title": "Phase 4: Condition, replacements and exit paths (epic)",
+      "milestone": "Phase 4: Condition, replacements, exits",
+      "labels": ["phase-4: condition + exits", "epic"],
+      "body": "Condition checks over time, replacement suggestions, and exit paths: donation centers, resale, giving to a friend."
+    },
+    {
+      "title": "Phase 5: Marketplace (epic)",
+      "milestone": "Phase 5: Marketplace",
+      "labels": ["phase-5: marketplace", "epic"],
+      "body": "Sell, trade or donate to other users. Needs accounts, payments, shipping and trust between strangers, so treat it as a separate product. Last, if ever."
+    }
+  ]
+}

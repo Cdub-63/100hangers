@@ -1,0 +1,35 @@
+# Roadmap and board
+
+The live board is the GitHub Project for this repo. Issues are defined in code in [`.github/backlog.json`](../.github/backlog.json) and created with `scripts/sync-backlog.sh OWNER/REPO`. Add new work there or straight in GitHub; both are fine.
+
+Board columns: **Backlog → Next → Doing → Done.** Keep one card in Doing at a time.
+
+## Phase 1: Inventory (now)
+
+Done when every hanger is in and the counter matches the real closet. Each step is about an evening.
+
+| # | Step | Area |
+| --- | --- | --- |
+| 1 | Create the Supabase project and push the schema | backend, infra |
+| 2 | Turn on email sign-in and create your account | backend |
+| 3 | Prove the cap with a database test | backend, infra |
+| 4 | Run the app locally against your Supabase project | app |
+| 5 | Deploy to GitHub Pages and add it to your iPhone home screen | infra |
+| 6 | Sign in from the app | app |
+| 7 | Closet grid with the live counter | app |
+| 8 | Capture: snap a photo and save a new hanger | app |
+| 9 | Rapid capture: 10 photos in a row | app |
+| 10 | Item detail: view and edit | app |
+| 11 | Remove an item and log how it left | app |
+| 12 | Cap nag and the "closet is full" block | app |
+| 13 | Capture every hanger you own | data |
+| 14 | Enrich the details over a few sittings | data |
+
+Already done in the starter: the Phase 1 schema (photo-only add, Strict/Flex +10 cap, exit logging, tag size plus US size, RLS, private photo bucket), the PWA shell, CI, and the Pages deploy workflow.
+
+## Later phases (epics, broken up when their turn comes)
+
+2. **Categories:** a category tree, assign every item, filter the grid.
+3. **Shopping check and outfits:** "do I already own this?" in a store, then an outfit creator.
+4. **Condition, replacements and exit paths:** wear tracking, replacements, donate, resell, give away.
+5. **Marketplace:** a separate product. Last, if ever.

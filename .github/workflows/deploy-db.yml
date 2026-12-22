@@ -34,6 +34,11 @@ concurrency:
 permissions:
   contents: read
 
+# shell: bash turns on pipefail, so a failed command piped into tee fails the step.
+defaults:
+  run:
+    shell: bash
+
 env:
   SUPABASE_CLI: supabase@3.7.0 # pinned: flags change between CLI versions
   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -49,6 +54,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check secrets and variable are set
+        run: |
+          missing=0
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Add the SUPABASE_ACCESS_TOKEN repo secret"; missing=1; }
+          [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::Add the SUPABASE_DB_PASSWORD repo secret"; missing=1; }
+          [ -n "$PROJECT_REF" ] || { echo "::error::Add the SUPABASE_PROJECT_REF repo variable"; missing=1; }
+          exit $missing
       - name: Dry run (what would be applied)
         run: |
           {
@@ -67,6 +79,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check secrets and variable are set
+        run: |
+          missing=0
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Add the SUPABASE_ACCESS_TOKEN repo secret"; missing=1; }
+          [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::Add the SUPABASE_DB_PASSWORD repo secret"; missing=1; }
+          [ -n "$PROJECT_REF" ] || { echo "::error::Add the SUPABASE_PROJECT_REF repo variable"; missing=1; }
+          exit $missing
       - name: Apply migrations
         run: npx --yes "$SUPABASE_CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
       - name: Show migration history
@@ -81,6 +100,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check secrets and variable are set
+        run: |
+          missing=0
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Add the SUPABASE_ACCESS_TOKEN repo secret"; missing=1; }
+          [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::Add the SUPABASE_DB_PASSWORD repo secret"; missing=1; }
+          [ -n "$PROJECT_REF" ] || { echo "::error::Add the SUPABASE_PROJECT_REF repo variable"; missing=1; }
+          exit $missing
       - name: Mark migrations as already applied
         env:
           VERSIONS: ${{ inputs.mark_applied }}

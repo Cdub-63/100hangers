@@ -1,0 +1,91 @@
+name: Database migrations
+
+# GitOps for the database, like Terraform plan/apply or Argo CD for a cluster:
+#   pull request -> "plan": dry run shows which migrations would run, applies nothing
+#   merge to main -> "apply": pushes new migrations to the Supabase project
+# The repo is the source of truth. Nobody pastes SQL into the dashboard.
+#
+# Needs, set once in repo Settings > Secrets and variables > Actions:
+#   secret   SUPABASE_ACCESS_TOKEN  personal access token from supabase.com/dashboard/account/tokens
+#   secret   SUPABASE_DB_PASSWORD   the database password you saved in 1Password
+#   variable SUPABASE_PROJECT_REF   the project ref (not a secret)
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+      - '.github/workflows/deploy-db.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+  workflow_dispatch:
+    inputs:
+      mark_applied:
+        description: 'One-time repair: migration version(s) already applied by hand, space separated. Leave empty for a normal run.'
+        required: false
+        default: ''
+
+# One database, one deploy at a time. Never cancel a run mid-migration.
+concurrency:
+  group: supabase-db
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_CLI: supabase@3.7.0 # pinned: flags change between CLI versions
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+  PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dry run (what would be applied)
+        run: |
+          {
+            echo '### Migrations this PR would apply'
+            echo '```'
+            npx --yes "$SUPABASE_CLI" db push --dry-run --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" 2>&1
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mark_applied == '')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply migrations
+        run: npx --yes "$SUPABASE_CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
+      - name: Show migration history
+        run: npx --yes "$SUPABASE_CLI" migration list --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  repair:
+    if: github.event_name == 'workflow_dispatch' && inputs.mark_applied != ''
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Mark migrations as already applied
+        env:
+          VERSIONS: ${{ inputs.mark_applied }}
+        run: |
+          # Records the version(s) in the history table without running their SQL.
+          # shellcheck disable=SC2086
+          npx --yes "$SUPABASE_CLI" migration repair $VERSIONS --status applied --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
+          npx --yes "$SUPABASE_CLI" migration list --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" | tee -a "$GITHUB_STEP_SUMMARY"

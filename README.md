@@ -21,12 +21,7 @@ cp .env.example .env.local   # add your Supabase URL and anon key
 npm run dev
 ```
 
-Push the database schema to your Supabase project:
-
-```bash
-supabase link --project-ref <your-project-ref>
-supabase db push
-```
+Database changes ship GitOps style: add a migration in `supabase/migrations/`, open a PR, and the `Database migrations` workflow shows a dry run. Merging to main applies it. See [`docs/adr/0003-gitops-for-the-database.md`](docs/adr/0003-gitops-for-the-database.md).
 
 ## The rules
 

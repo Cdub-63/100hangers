@@ -69,6 +69,17 @@ The biggest risk is data entry, not code. 100 items at 3 minutes each is about 5
 - **Capture** is fast: one photo is one hanger.
 - **Enrich** happens later, from the couch: brand, size, color and the rest.
 
+## How changes ship
+
+Every change goes through a pull request you review, like Terraform plan and apply, or Argo CD syncing a cluster from Git.
+
+| Change | On the PR | On merge to main |
+| --- | --- | --- |
+| App code (`web/`) | CI lints and builds | Pages deploy, run from the Actions tab for now |
+| Database (`supabase/migrations/`) | Dry run lists the migrations that would apply | `supabase db push` applies them |
+
+Migrations are append-only: fix forward with a new file, never edit one that has run.
+
 ## Environments
 
 | Environment | Database | App |

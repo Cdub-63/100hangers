@@ -9,6 +9,10 @@ name: Database migrations
 #   secret   SUPABASE_ACCESS_TOKEN  personal access token from supabase.com/dashboard/account/tokens
 #   secret   SUPABASE_DB_PASSWORD   the database password you saved in 1Password
 #   variable SUPABASE_PROJECT_REF   the project ref (not a secret)
+#   variable SUPABASE_POOLER_HOST   host of the Session pooler string, from the dashboard's Connect button
+#
+# Runners have no IPv6 and the database's direct host is IPv6 only, so the CLI
+# connects through the IPv4 session pooler. scripts/db-url.sh builds that URL.
 
 on:
   pull_request:
@@ -44,6 +48,7 @@ env:
   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
   SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
   PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+  SUPABASE_POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
 
 jobs:
   plan:
@@ -60,13 +65,14 @@ jobs:
           [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Add the SUPABASE_ACCESS_TOKEN repo secret"; missing=1; }
           [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::Add the SUPABASE_DB_PASSWORD repo secret"; missing=1; }
           [ -n "$PROJECT_REF" ] || { echo "::error::Add the SUPABASE_PROJECT_REF repo variable"; missing=1; }
+          [ -n "$SUPABASE_POOLER_HOST" ] || { echo "::error::Add the SUPABASE_POOLER_HOST repo variable (Connect > Session pooler host)"; missing=1; }
           exit $missing
       - name: Dry run (what would be applied)
         run: |
           {
             echo '### Migrations this PR would apply'
             echo '```'
-            npx --yes "$SUPABASE_CLI" db push --dry-run --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" 2>&1
+            npx --yes "$SUPABASE_CLI" db push --dry-run --remote="$(scripts/db-url.sh)" 2>&1
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -85,11 +91,12 @@ jobs:
           [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Add the SUPABASE_ACCESS_TOKEN repo secret"; missing=1; }
           [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::Add the SUPABASE_DB_PASSWORD repo secret"; missing=1; }
           [ -n "$PROJECT_REF" ] || { echo "::error::Add the SUPABASE_PROJECT_REF repo variable"; missing=1; }
+          [ -n "$SUPABASE_POOLER_HOST" ] || { echo "::error::Add the SUPABASE_POOLER_HOST repo variable (Connect > Session pooler host)"; missing=1; }
           exit $missing
       - name: Apply migrations
-        run: npx --yes "$SUPABASE_CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
+        run: npx --yes "$SUPABASE_CLI" db push --remote="$(scripts/db-url.sh)" --yes
       - name: Show migration history
-        run: npx --yes "$SUPABASE_CLI" migration list --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: npx --yes "$SUPABASE_CLI" migration list --remote="$(scripts/db-url.sh)" | tee -a "$GITHUB_STEP_SUMMARY"
 
   repair:
     if: github.event_name == 'workflow_dispatch' && inputs.mark_applied != ''
@@ -106,6 +113,7 @@ jobs:
           [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Add the SUPABASE_ACCESS_TOKEN repo secret"; missing=1; }
           [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::Add the SUPABASE_DB_PASSWORD repo secret"; missing=1; }
           [ -n "$PROJECT_REF" ] || { echo "::error::Add the SUPABASE_PROJECT_REF repo variable"; missing=1; }
+          [ -n "$SUPABASE_POOLER_HOST" ] || { echo "::error::Add the SUPABASE_POOLER_HOST repo variable (Connect > Session pooler host)"; missing=1; }
           exit $missing
       - name: Mark migrations as already applied
         env:
@@ -113,5 +121,5 @@ jobs:
         run: |
           # Records the version(s) in the history table without running their SQL.
           # shellcheck disable=SC2086
-          npx --yes "$SUPABASE_CLI" migration repair $VERSIONS --status applied --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
-          npx --yes "$SUPABASE_CLI" migration list --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" | tee -a "$GITHUB_STEP_SUMMARY"
+          npx --yes "$SUPABASE_CLI" migration repair $VERSIONS --status applied --remote="$(scripts/db-url.sh)" --yes
+          npx --yes "$SUPABASE_CLI" migration list --remote="$(scripts/db-url.sh)" | tee -a "$GITHUB_STEP_SUMMARY"

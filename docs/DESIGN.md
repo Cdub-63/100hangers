@@ -101,6 +101,13 @@ None of this is built now. It's here so today's choices don't block it.
 2. **Other stores.** Android via the same PWA, or a cross-platform shell around the web app, if it picks up.
 3. **Scale-out.** If demand ever needs it: Supabase's paid tiers first, then either AWS (RDS Postgres, S3, CloudFront, Cognito or keep Supabase Auth), or self-hosting Supabase on your own k3s cluster. Because the schema is plain Postgres migrations and the client talks to standard APIs, the move is a data migration, not a rewrite.
 
+### Final form: avatar and smart outfits
+
+The long-term goal is a 3D avatar you dress from your own closet, with outfit picks from weather and events, and a history of what you wore. Two things in today's design keep that door open:
+
+- Every item keeps a stable id and its row stays when it leaves, so a future `wears` table (item or outfit, date) can point at items without breaking history.
+- Photos are stored per item, which is the raw material for any later 2D-to-3D garment step.
+
 ## Decisions
 
 Architecture decisions are recorded in [`docs/adr/`](adr/). Add a new one when a choice would be hard to undo.

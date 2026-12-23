@@ -9,6 +9,7 @@
     { "name": "area: app", "color": "fbca04", "description": "The web app / PWA" },
     { "name": "area: infra", "color": "5319e7", "description": "CI, deploy, everything in code" },
     { "name": "area: data", "color": "c5def5", "description": "Loading the real closet" },
+    { "name": "phase-6: avatar + smart outfits", "color": "0969da", "description": "Final form: 3D avatar try-on, smart outfit picks, wear history" },
     { "name": "epic", "color": "000000", "description": "A whole phase, broken up later" }
   ],
   "milestones": [
@@ -16,7 +17,8 @@
     { "title": "Phase 2: Categories", "description": "Done when every item has a category and filtering works." },
     { "title": "Phase 3: Shopping check + outfits", "description": "Done when it answers 'do I already own this?' in a real store." },
     { "title": "Phase 4: Condition, replacements, exits", "description": "Done when it flags worn pieces and helps one leave." },
-    { "title": "Phase 5: Marketplace", "description": "Separate product. Last, if ever." }
+    { "title": "Phase 5: Marketplace", "description": "Separate product. Last, if ever." },
+    { "title": "Phase 6: Avatar and smart outfits", "description": "Final form. Done when you can dress your avatar from your real closet." }
   ],
   "issues": [
     {
@@ -126,6 +128,24 @@
       "milestone": "Phase 5: Marketplace",
       "labels": ["phase-5: marketplace", "epic"],
       "body": "Sell, trade or donate to other users. Needs accounts, payments, shipping and trust between strangers, so treat it as a separate product. Last, if ever."
+    },
+    {
+      "title": "Phase 6: Avatar try-on (epic)",
+      "milestone": "Phase 6: Avatar and smart outfits",
+      "labels": ["phase-6: avatar + smart outfits", "epic"],
+      "body": "A 3D model of you, dressed from your own closet, like a Snapchat-style avatar. Pick items and see how an outfit looks and fits together.\n\nOpen questions for later: how to build the avatar (photo scan or a body-measurements model) and how to turn flat item photos into 3D garments."
+    },
+    {
+      "title": "Phase 6: Outfit suggestions from weather and events (epic)",
+      "milestone": "Phase 6: Avatar and smart outfits",
+      "labels": ["phase-6: avatar + smart outfits", "epic"],
+      "body": "Suggest outfits from what you own, based on the forecast and what's on your calendar.\n\nNeeds: categories (Phase 2) and outfits (Phase 3), a weather source, and read access to your calendar."
+    },
+    {
+      "title": "Phase 6: Wear history and most-worn stats (epic)",
+      "milestone": "Phase 6: Avatar and smart outfits",
+      "labels": ["phase-6: avatar + smart outfits", "epic"],
+      "body": "Log what you wore and when. See past outfits, your most and least worn pieces, and candidates to let go.\n\nDesign note: this needs a `wears` table (item or outfit, date) added by a later migration. Phase 1 doesn't add it, but `items` already has stable ids and keeps removed items, so history won't break when pieces leave."
     }
   ]
 }

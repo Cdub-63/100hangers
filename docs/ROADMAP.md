@@ -36,3 +36,11 @@ Already done in the starter: the Phase 1 schema (photo-only add, Strict/Flex +10
 6. **Final form: avatar and smart outfits.** A 3D avatar of you that you dress from your real closet, to see how outfits fit together. Outfit picks based on weather and your calendar. Wear history: past outfits, most and least worn pieces.
 
 Right now the focus stays on inventory. Phase 6 is the north star, so earlier choices shouldn't block it.
+
+## Beyond the phases: if it gets traction
+
+These are stages, not dates. Each one starts only when the one before it gives a reason to.
+
+- **Ship to stores:** App Store and Google Play, plus the web app. The PWA covers the web, and a native or cross-platform client covers the stores, all on the same backend.
+- **Scale the infrastructure:** only when real users strain the simple setup. Paid Supabase first, then AWS or your own k3s cluster. See [ADR 0004](adr/0004-personal-first-scale-on-traction.md).
+- **Monetize, maybe:** decide once there are users. Paid features would sit on top of what already works for you.

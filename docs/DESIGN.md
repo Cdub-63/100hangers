@@ -98,8 +98,10 @@ Keys: the Supabase URL and anon key are safe in the browser because RLS decides 
 None of this is built now. It's here so today's choices don't block it.
 
 1. **Native iOS.** A SwiftUI app talking to the same Supabase backend, for the native camera, subject lifting and widgets. The schema and rules don't change, only the client.
-2. **Other stores.** Android via the same PWA, or a cross-platform shell around the web app, if it picks up.
-3. **Scale-out.** If demand ever needs it: Supabase's paid tiers first, then either AWS (RDS Postgres, S3, CloudFront, Cognito or keep Supabase Auth), or self-hosting Supabase on your own k3s cluster. Because the schema is plain Postgres migrations and the client talks to standard APIs, the move is a data migration, not a rewrite.
+2. **Other stores.** Google Play and the App Store, plus the web app. That could be the same PWA, a cross-platform shell around it, or native clients, if it picks up.
+3. **Scale-out.** Only on real traction (see ADR 0004): Supabase's paid tiers first, then either AWS (RDS Postgres, S3, CloudFront, Cognito or keep Supabase Auth), or self-hosting Supabase on your own k3s cluster. Because the schema is plain Postgres migrations and the client talks to standard APIs, the move is a data migration, not a rewrite.
+
+4. **Monetization, maybe.** If it ever charges, paid features need accounts, billing and per-user limits. Those sit on today's per-user RLS model, so nothing now needs to change for it.
 
 ### Final form: avatar and smart outfits
 

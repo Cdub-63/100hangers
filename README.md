@@ -2,7 +2,14 @@
 
 A minimalist wardrobe app built around one rule: you own 100 hangers, and that's it. Add a piece with a single photo. Want something new? Trade something out. The app nags you while you're over, and the database won't let you past the cap.
 
-Personal project, built for one closet first.
+## Product vision
+
+- **Now:** a personal app for one closet. If nobody else ever uses it, that's fine.
+- **Later:** the avatar and smart outfits final form (Phase 6), then the App Store, Google Play and a web app.
+- **Infrastructure:** simple until people use it. Scale out only on real traction, and treat that as a learning project too.
+- **Money:** monetization is a maybe, decided only once there are users.
+
+See [`docs/adr/0004-personal-first-scale-on-traction.md`](docs/adr/0004-personal-first-scale-on-traction.md).
 
 ## How it's built
 

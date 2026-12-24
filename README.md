@@ -21,6 +21,8 @@ Read [`docs/DESIGN.md`](docs/DESIGN.md) for how it all fits together and [`docs/
 
 ## Run it locally
 
+Setting up the Mac or the Windows desktop for the first time? See [`docs/DEV_SETUP.md`](docs/DEV_SETUP.md).
+
 ```bash
 cd web
 npm install

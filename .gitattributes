@@ -1,0 +1,12 @@
+# Same line endings on every machine (Mac, Windows, CI), so diffs only show real changes.
+* text=auto eol=lf
+
+# Scripts must stay LF or bash on CI and WSL fails with "bad interpreter".
+*.sh text eol=lf
+
+# Binary files: never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary

@@ -118,6 +118,12 @@
       "body": "In a store, check a new piece against what you own, matched on category, color and pattern. Then an outfit creator.\n\nDone when it tells you something like \"you have 2 olive shirts, do you need a third?\" Photo-based matching comes later."
     },
     {
+      "title": "Phase 3: Wardrobe upgrade suggestions (epic)",
+      "milestone": "Phase 3: Shopping check + outfits",
+      "labels": ["phase-3: shopping + outfits", "epic"],
+      "body": "Suggest the next piece worth buying: the one that unlocks the most new outfits with what you already own. Checked against the hanger cap, so a suggestion near the cap comes with what it could replace.\n\nNeeds: categories (Phase 2) and outfits (Phase 3). Pairs with the shopping check: that one answers \"do I own this?\", this one answers \"what should I own next?\""
+    },
+    {
       "title": "Phase 4: Condition, replacements and exit paths (epic)",
       "milestone": "Phase 4: Condition, replacements, exits",
       "labels": ["phase-4: condition + exits", "epic"],
@@ -146,6 +152,18 @@
       "milestone": "Phase 6: Avatar and smart outfits",
       "labels": ["phase-6: avatar + smart outfits", "epic"],
       "body": "Log what you wore and when. See past outfits, your most and least worn pieces, and candidates to let go.\n\nDesign note: this needs a `wears` table (item or outfit, date) added by a later migration. Phase 1 doesn't add it, but `items` already has stable ids and keeps removed items, so history won't break when pieces leave."
+    },
+    {
+      "title": "Phase 6: Pack for a trip (epic)",
+      "milestone": "Phase 6: Avatar and smart outfits",
+      "labels": ["phase-6: avatar + smart outfits", "epic"],
+      "body": "Plan an outfit for each day of a trip from its length, what you have planned and the forecast where you're going. Turn that into a packing checklist that reuses pieces across days, so the bag stays small.\n\nNeeds: outfits (Phase 3) and the weather source from outfit suggestions. Later: a trip on your calendar fills in the dates and place on its own."
+    },
+    {
+      "title": "Phase 6: Personal stylist (epic)",
+      "milestone": "Phase 6: Avatar and smart outfits",
+      "labels": ["phase-6: avatar + smart outfits", "epic"],
+      "body": "Ask for style advice about your own closet: rate an outfit, what goes with this piece, what am I missing for an occasion. Answers use what you own first, and point to upgrade suggestions when nothing fits.\n\nNeeds: categories and outfits, and an AI model behind it. Open questions for later: which model, what it costs to run, and exactly what item data it sees."
     }
   ]
 }

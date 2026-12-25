@@ -30,10 +30,10 @@ Already done in the starter: the Phase 1 schema (photo-only add, Strict/Flex +10
 ## Later phases (epics, broken up when their turn comes)
 
 2. **Categories:** a category tree, assign every item, filter the grid.
-3. **Shopping check and outfits:** "do I already own this?" in a store, then an outfit creator.
+3. **Shopping check and outfits:** "do I already own this?" in a store, then an outfit creator, then upgrade suggestions: the next piece that unlocks the most new outfits, checked against the cap.
 4. **Condition, replacements and exit paths:** wear tracking, replacements, donate, resell, give away.
 5. **Marketplace:** a separate product. Last, if ever.
-6. **Final form: avatar and smart outfits.** A 3D avatar of you that you dress from your real closet, to see how outfits fit together. Outfit picks based on weather and your calendar. Wear history: past outfits, most and least worn pieces.
+6. **Final form: avatar and smart outfits.** A 3D avatar of you that you dress from your real closet, to see how outfits fit together. Outfit picks based on weather and your calendar. Pack for a trip: outfits per day from trip length, plans and the destination forecast, plus a packing checklist. A personal stylist: rate an outfit, what goes with this, what am I missing. Wear history: past outfits, most and least worn pieces.
 
 Right now the focus stays on inventory. Phase 6 is the north star, so earlier choices shouldn't block it.
 

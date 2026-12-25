@@ -1,0 +1,43 @@
+name: Database tests
+
+# Runs supabase/tests against a throwaway Supabase stack on the GitHub runner,
+# like spinning up a kind cluster in CI to test manifests before they reach prod.
+# The CLI starts local Docker containers, applies every migration from scratch,
+# runs the pgTAP tests, and the runner is thrown away after.
+#
+# No secrets on purpose: this job can't reach the real project even if it tried.
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/db-test.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/db-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_CLI: supabase@3.7.0 # same pin as deploy-db.yml
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start a local Supabase stack (applies all migrations)
+        run: npx --yes "$SUPABASE_CLI" start
+      - name: Run pgTAP tests
+        run: npx --yes "$SUPABASE_CLI" test db
+      - name: Stop the stack
+        if: always()
+        run: npx --yes "$SUPABASE_CLI" stop --no-backup

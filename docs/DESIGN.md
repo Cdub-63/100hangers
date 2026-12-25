@@ -110,6 +110,8 @@ The long-term goal is a 3D avatar you dress from your own closet, with outfit pi
 - Every item keeps a stable id and its row stays when it leaves, so a future `wears` table (item or outfit, date) can point at items without breaking history.
 - Photos are stored per item, which is the raw material for any later 2D-to-3D garment step.
 
+Trip packing, the stylist and upgrade suggestions all build on the same base: categories, outfits and wear history. None of them needs its own copy of the closet. A trip would be one more table (dates, place) that outfits point at. The stylist and upgrade suggestions read the closet and outfits and write nothing back, and anything that suggests buying is checked against the cap, the same rule the database already enforces.
+
 ## Decisions
 
 Architecture decisions are recorded in [`docs/adr/`](adr/). Add a new one when a choice would be hard to undo.

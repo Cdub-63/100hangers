@@ -27,6 +27,14 @@ For now the project's auth settings are set in the dashboard. Moving them into c
 
 You appear under Authentication > Users, and sign-ups are off.
 
+## Sign-in code for the iPhone app (issue #6)
+
+The sign-in screen accepts the emailed link or a code. The link is all you need on a computer. On the iPhone home-screen app the link opens Safari instead of the app, so you type the code. Supabase's default email has only the link, so add the code once:
+
+1. **Authentication > Emails > Templates > Magic Link:** add a line such as `Or type this code in the app: {{ .Token }}` and save.
+
+Supabase's built-in email sender allows only a few emails an hour. That's fine for one person. A custom SMTP server lifts it later if needed.
+
 ## Follow-up: auth config as code
 
 `supabase config push` can apply the auth settings from `config.jsonc` to the project, like `terraform apply` for auth. It isn't wired into CI yet, for two reasons:

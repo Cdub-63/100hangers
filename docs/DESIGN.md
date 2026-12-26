@@ -60,6 +60,14 @@ The app shows that message as is. Tested against Postgres 16: photo-only insert,
 
 Supabase publishes every function in `public` at `/rest/v1/rpc/<name>`, and Postgres lets everyone (`PUBLIC`) execute a new function by default. So every migration that adds a function in `public` also revokes `EXECUTE` from `public`, `anon` and `authenticated`, unless that function is meant to be an API endpoint. Triggers keep working after the revoke. If helper functions pile up, move them to a `private` schema the API doesn't expose.
 
+## Sign-in
+
+Passwordless email sign-in through Supabase Auth, with sign-ups off, so only accounts made in the dashboard can get in. `signInWithOtp` is called with `shouldCreateUser: false`, so the app itself never creates one either.
+
+- **The link** uses the PKCE flow: the email carries a one-time code, and only the browser that asked for it can trade it for a session. That's the normal path on a computer.
+- **The code** is for the iPhone home-screen app. iOS gives a home-screen app its own storage, separate from Safari, and email links open in Safari. So a link would sign in Safari, not the app. Typing the emailed code into the app signs in the app itself. This needs `{{ .Token }}` in the Magic Link email template (see `docs/runbooks/auth-setup.md`).
+- **Staying signed in:** supabase-js keeps the session in `localStorage` and renews the short-lived access token in the background, so you sign in once per device.
+
 ## Photos
 
 Photos go to the private `item-photos` bucket under `<user id>/<uuid>.jpg`. Storage policies only allow you to read, write or delete inside your own folder. The app shrinks each photo in the browser before upload and loads them back with short-lived signed URLs.

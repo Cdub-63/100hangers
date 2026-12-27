@@ -17,7 +17,7 @@ See [`docs/adr/0004-personal-first-scale-on-traction.md`](docs/adr/0004-personal
 - **Backend:** Supabase (Postgres, Auth, Storage), with the schema and the cap rules in migrations ([`supabase/`](supabase/))
 - **Everything in code:** CI and deploy in [`.github/workflows/`](.github/workflows/), the task board in [`.github/backlog.json`](.github/backlog.json)
 
-Read [`docs/DESIGN.md`](docs/DESIGN.md) for how it all fits together and [`docs/ROADMAP.md`](docs/ROADMAP.md) for what's next.
+Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the services and how they connect, [`docs/DESIGN.md`](docs/DESIGN.md) for how the app works inside, and [`docs/ROADMAP.md`](docs/ROADMAP.md) for what's next.
 
 ## Run it locally
 

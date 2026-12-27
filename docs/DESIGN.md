@@ -2,6 +2,8 @@
 
 This is a living doc. It describes the system as it is today and where it can go. Change it in the same PR as the code it describes.
 
+New to the services? Start with [`ARCHITECTURE.md`](ARCHITECTURE.md), a plain-English map of GitHub Pages, Supabase, Resend and Cloudflare and how they connect.
+
 ## The big picture
 
 The whole product is one rule: **you own 100 hangers, and that's it.** Everything else exists to keep that rule true and easy to live with.
@@ -65,7 +67,7 @@ Supabase publishes every function in `public` at `/rest/v1/rpc/<name>`, and Post
 Passwordless email sign-in through Supabase Auth, with sign-ups off, so only accounts made in the dashboard can get in. `signInWithOtp` is called with `shouldCreateUser: false`, so the app itself never creates one either.
 
 - **The link** uses the PKCE flow: the email carries a one-time code, and only the browser that asked for it can trade it for a session. That's the normal path on a computer.
-- **The code** is for the iPhone home-screen app. iOS gives a home-screen app its own storage, separate from Safari, and email links open in Safari. So a link would sign in Safari, not the app. Typing the emailed code into the app signs in the app itself. This needs `{{ .Token }}` in the Magic Link email template (see `docs/runbooks/auth-setup.md`).
+- **The code** is for the iPhone home-screen app. iOS gives a home-screen app its own storage, separate from Safari, and email links open in Safari. So a link would sign in Safari, not the app. Typing the emailed code into the app signs in the app itself. This needs `{{ .Token }}` in the Magic Link email template (see `docs/runbooks/auth-setup.md`). Auth email is sent through Resend; see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 - **Staying signed in:** supabase-js keeps the session in `localStorage` and renews the short-lived access token in the background, so you sign in once per device.
 
 ## Photos

@@ -1,0 +1,53 @@
+import { useCloset } from './lib/useCloset'
+
+// The home screen: the hanger counter on top, your active items as a photo grid below.
+export default function Closet() {
+  const { closet, error, reload } = useCloset()
+
+  if (error) {
+    return (
+      <section className="closet">
+        <p className="error">Couldn't load your closet: {error}</p>
+        <button type="button" onClick={reload}>
+          Try again
+        </button>
+      </section>
+    )
+  }
+
+  if (!closet) return <p className="hint">Loading your closet…</p>
+
+  const over = closet.used - closet.limit
+
+  return (
+    <section className="closet">
+      <p className="counter" aria-label={`${closet.used} of ${closet.limit} hangers used`}>
+        {closet.used} / {closet.limit}
+      </p>
+      <p className="hint">
+        {closet.mode === 'flex' ? `Flex mode. Hard stop at ${closet.cap}.` : `Strict mode. Hard stop at ${closet.cap}.`}
+      </p>
+      {over > 0 && (
+        <p className="nag" role="status">
+          {over} over 100. Trade something out.
+        </p>
+      )}
+
+      {closet.items.length === 0 ? (
+        <p className="hint empty">Your closet is empty. Adding items comes next.</p>
+      ) : (
+        <ul className="grid">
+          {closet.items.map((item) => (
+            <li key={item.id}>
+              {item.photoUrl ? (
+                <img src={item.photoUrl} alt={item.name ?? 'Closet item'} loading="lazy" decoding="async" />
+              ) : (
+                <div className="missing">No photo</div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

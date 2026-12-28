@@ -70,6 +70,18 @@ Passwordless email sign-in through Supabase Auth, with sign-ups off, so only acc
 - **The code** is for the iPhone home-screen app. iOS gives a home-screen app its own storage, separate from Safari, and email links open in Safari. So a link would sign in Safari, not the app. Typing the emailed code into the app signs in the app itself. This needs `{{ .Token }}` in the Magic Link email template (see `docs/runbooks/auth-setup.md`). Auth email is sent through Resend; see [`ARCHITECTURE.md`](ARCHITECTURE.md).
 - **Staying signed in:** supabase-js keeps the session in `localStorage` and renews the short-lived access token in the background, so you sign in once per device.
 
+### Table grants
+
+This project doesn't give new tables to the API roles automatically. Each migration that adds a table the app uses also grants `authenticated` exactly what the app does with it (today: read). RLS then limits it to your own rows.
+
+## Closet grid
+
+The home screen after sign-in. The counter reads `closet_status` (used, limit, mode, hard cap). The grid reads your active `items`, newest first, and signs every photo path in one request.
+
+- **Counter:** shows used against 100, with the mode's hard stop under it. Over 100 in Flex, a nag shows how many over.
+- **No items yet:** there's no `closet_settings` row until the first item, so the app falls back to Flex and 110.
+- **Photo links** last an hour. The app refetches when it comes back to the foreground, so a home screen app left open gets fresh links.
+
 ## Photos
 
 Photos go to the private `item-photos` bucket under `<user id>/<uuid>.jpg`. Storage policies only allow you to read, write or delete inside your own folder. The app shrinks each photo in the browser before upload and loads them back with short-lived signed URLs.

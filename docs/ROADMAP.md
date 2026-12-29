@@ -35,6 +35,8 @@ Already done in the starter: the Phase 1 schema (photo-only add, Strict/Flex +10
 5. **Marketplace:** a separate product. Last, if ever.
 6. **Final form: avatar and smart outfits.** A 3D avatar of you that you dress from your real closet, to see how outfits fit together. Outfit picks based on weather and your calendar. Pack for a trip: outfits per day from trip length, plans and the destination forecast, plus a packing checklist. A personal stylist: rate an outfit, what goes with this, what am I missing. Wear history: past outfits, most and least worn pieces.
 
+**Wardrobe beyond hangers (future):** shoes, socks (crew, quarter, no-show, colors), accessories, undershirts and tanks, workout clothes and underwear are part of the wardrobe and feed outfits and the avatar, but don't count toward the cap. In your words: "100 hangers is like about closet space," so only things you hang count. No shoe size needed.
+
 Right now the focus stays on inventory. Phase 6 is the north star, so earlier choices shouldn't block it.
 
 ## Beyond the phases: if it gets traction

@@ -172,6 +172,11 @@
       "milestone": "Go live",
       "labels": ["go-live", "area: backend", "epic"],
       "body": "Before anyone else can upload, screen every photo before it's saved so only appropriate clothing photos are accepted. Anything that isn't clothing, or is sexual or inappropriate, is rejected.\n\nPhotos don't need perfect lighting: the avatar (Phase 6) wears a generic version of the item, like a white tee, with its fit (slim or loose) read from the photo. Open questions for later: which moderation service, what it costs, and where the check runs."
+    },
+    {
+      "title": "Wardrobe beyond hangers: items that don't count toward the cap (epic)",
+      "labels": ["area: backend", "area: app", "epic"],
+      "body": "Track the rest of the wardrobe without spending hangers: shoes, socks (crew, quarter, no-show, colors), accessories, undershirts and tanks, workout clothes and underwear. They feed outfits and the avatar, but the 100 / 110 cap only counts what hangs (jeans, pants, shirts), because the cap is about closet space.\n\nNo shoe size needed. Needs: a hanger vs. non-hanger flag on items, with the cap trigger counting only hangers, and categories (Phase 2)."
     }
   ]
 }

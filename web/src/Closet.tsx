@@ -1,3 +1,4 @@
+import AddItem from './AddItem'
 import { useCloset } from './lib/useCloset'
 
 // The home screen: the hanger counter on top, your active items as a photo grid below.
@@ -33,8 +34,10 @@ export default function Closet() {
         </p>
       )}
 
+      <AddItem full={closet.used >= closet.cap} onAdded={reload} />
+
       {closet.items.length === 0 ? (
-        <p className="hint empty">Your closet is empty. Adding items comes next.</p>
+        <p className="hint empty">Your closet is empty. Snap your first item.</p>
       ) : (
         <ul className="grid">
           {closet.items.map((item) => (

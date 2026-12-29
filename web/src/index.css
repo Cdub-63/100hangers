@@ -123,3 +123,11 @@ button.link {
 .empty {
   margin: 32px 0;
 }
+
+.add {
+  margin-top: 16px;
+}
+
+.add button {
+  width: 100%;
+}

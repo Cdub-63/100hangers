@@ -42,6 +42,17 @@ flowchart LR
 4. Resend sends it from `no-reply@mail.christian-wallace.com`. Your inbox looks up that domain's DNS records in Cloudflare to check the email is really allowed to come from there, then delivers it.
 5. You type the code. Supabase gives the app a session (a short-lived token it renews in the background). Every read and write after that carries the token, and Row Level Security in Postgres only ever shows you your own rows.
 
+## One photo, start to finish
+
+1. You tap **Add an item** and the iPhone camera opens. The app shrinks the photo to a 1600px JPEG in the browser, about 300 KB.
+2. It uploads to the private `item-photos` bucket at `<your user id>/<uuid>.jpg`. A storage policy only lets you write inside the folder named after your own user id, and the bucket refuses anything that isn't a JPEG under 5 MB.
+3. It inserts an `items` row with just `photo_path`. The table grant lets the app insert, RLS checks the row is yours, and the cap trigger blocks hanger 111. If the insert fails, the app deletes the photo it just uploaded.
+4. The grid reloads and shows the photo through a signed link that lasts an hour.
+
+## Staying on the latest version
+
+The app is a PWA, so a service worker caches it on your phone. On every return to the foreground, the app asks GitHub Pages for a newer version and reloads itself if there is one, because iOS rarely checks on its own.
+
 ## The services
 
 ### GitHub Pages: hosting

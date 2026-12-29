@@ -41,6 +41,7 @@ Right now the focus stays on inventory. Phase 6 is the north star, so earlier ch
 
 These are stages, not dates. Each one starts only when the one before it gives a reason to.
 
+- **Before others can upload: photo checks.** Screen every photo before it's saved, so only appropriate clothing photos get in. In your words: "I wouldn't want anything like say sexual or inappropriate to be uploaded on this app." Photos also don't need perfect light, because the avatar wears a generic version of each item (a white tee, slim or loose fit) read from the photo.
 - **Ship to stores:** App Store and Google Play, plus the web app. The PWA covers the web, and a native or cross-platform client covers the stores, all on the same backend.
 - **Scale the infrastructure:** only when real users strain the simple setup. Paid Supabase first, then AWS or your own k3s cluster. See [ADR 0004](adr/0004-personal-first-scale-on-traction.md).
 - **Monetize, maybe:** decide once there are users. Paid features would sit on top of what already works for you.

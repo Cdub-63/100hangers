@@ -6,14 +6,23 @@ import { supabase } from './supabase'
 // 3. Insert an items row with only photo_path. The database fills in user_id,
 // checks it's yours (RLS) and checks the cap (trigger).
 export async function addItemFromPhoto(file: File): Promise<void> {
+  const userId = await currentUserId()
+  await saveItemPhoto(await shrinkPhoto(file), userId)
+}
+
+// Who's signed in. Rapid capture asks once per batch, not once per photo.
+export async function currentUserId(): Promise<string> {
+  if (!supabase) throw new Error('No Supabase keys')
+  const { data, error } = await supabase.auth.getUser()
+  if (error) throw error
+  if (!data.user?.id) throw new Error('Sign in again to add items')
+  return data.user.id
+}
+
+// Steps 2 and 3, for a photo that's already a small JPEG.
+export async function saveItemPhoto(photo: Blob, userId: string): Promise<void> {
   if (!supabase) throw new Error('No Supabase keys')
 
-  const { data: auth, error: authError } = await supabase.auth.getUser()
-  if (authError) throw authError
-  const userId = auth.user?.id
-  if (!userId) throw new Error('Sign in again to add items')
-
-  const photo = await shrinkPhoto(file)
   // The first folder must be your user id: the storage policy checks exactly that.
   const path = `${userId}/${crypto.randomUUID()}.jpg`
 

@@ -49,6 +49,16 @@ flowchart LR
 3. It inserts an `items` row with just `photo_path`. The table grant lets the app insert, RLS checks the row is yours, and the cap trigger blocks hanger 111. If the insert fails, the app deletes the photo it just uploaded.
 4. The grid reloads and shows the photo through a signed link that lasts an hour.
 
+## Rapid capture: ten photos in a row
+
+- **Live camera:** **Rapid capture** opens the camera inside the app (`getUserMedia`), so each hanger is one tap on the shutter, not a trip to the camera app and back.
+- **Queue:** each snap becomes a 1600px JPEG and joins an upload queue. Two upload at a time while you move to the next hanger, like a worker pool draining a job queue.
+- **Same path as one photo:** every queued photo goes through the same upload and insert as **Add an item**, so storage policies, RLS and the cap trigger all still apply.
+- **Cap:** the shutter stops at the hanger room left. The trigger's advisory lock is the real guard if two uploads race at the limit.
+- **Failures:** a failed photo stays in the strip with a red border and its error, and **Retry** sends it again. Photos still waiting are lost if the app is force-closed before they upload.
+- **Live grid:** the grid behind refreshes after each saved photo, so tapping **Done** early is safe.
+- **No camera:** if the camera is blocked or missing, **Pick photos** takes a batch from the photo library into the same queue.
+
 ## Staying on the latest version
 
 The app is a PWA, so a service worker caches it on your phone. On every return to the foreground, the app asks GitHub Pages for a newer version and reloads itself if there is one, because iOS rarely checks on its own.

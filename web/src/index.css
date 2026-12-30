@@ -131,3 +131,132 @@ button.link {
 .add button {
   width: 100%;
 }
+
+.secondary {
+  width: 100%;
+  margin-top: 8px;
+  background: #1b1b1b;
+  color: #f5f5f5;
+  border: 1px solid #333;
+}
+
+/* Rapid capture: a full-screen camera over the closet. */
+.rapid {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 12px);
+  box-sizing: border-box;
+}
+
+.viewfinder {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #111;
+  transition: opacity 0.12s;
+}
+
+.viewfinder.flash {
+  opacity: 0.3;
+}
+
+.viewfinder video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.camera-error {
+  position: absolute;
+  inset: auto 16px 16px;
+  margin: 0;
+  color: #f5f5f5;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.tally {
+  margin: 10px 0 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.strip {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 6px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.strip li {
+  flex: 0 0 44px;
+  height: 58px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid transparent;
+}
+
+.strip li.waiting,
+.strip li.saving {
+  opacity: 0.5;
+}
+
+.strip li.failed {
+  border-color: #ff7b72;
+}
+
+.strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.failures {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.failures .error {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.controls .done {
+  text-align: right;
+  color: #f5f5f5;
+  font-weight: 600;
+}
+
+.shutter {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #f5f5f5;
+  border: 4px solid #111;
+  box-shadow: 0 0 0 3px #f5f5f5;
+  padding: 0;
+}
+
+.shutter:active {
+  transform: scale(0.94);
+}

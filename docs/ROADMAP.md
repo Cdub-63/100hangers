@@ -2,6 +2,8 @@
 
 The live board is the GitHub Project for this repo. Issues are defined in code in [`.github/backlog.json`](../.github/backlog.json) and created with `scripts/sync-backlog.sh OWNER/REPO`. Add new work there or straight in GitHub; both are fine.
 
+Ideas that aren't planned yet live on the [wish board](WISHLIST.md).
+
 Board columns: **Backlog → Next → Doing → Done.** Keep one card in Doing at a time.
 
 ## Phase 1: Inventory (now)

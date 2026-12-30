@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import AddItem from './AddItem'
 import { useCloset } from './lib/useCloset'
+import RapidCapture from './RapidCapture'
 
 // The home screen: the hanger counter on top, your active items as a photo grid below.
 export default function Closet() {
   const { closet, error, reload } = useCloset()
+  const [capturing, setCapturing] = useState(false)
 
   if (error) {
     return (
@@ -19,6 +22,7 @@ export default function Closet() {
   if (!closet) return <p className="hint">Loading your closet…</p>
 
   const over = closet.used - closet.limit
+  const full = closet.used >= closet.cap
 
   return (
     <section className="closet">
@@ -34,7 +38,21 @@ export default function Closet() {
         </p>
       )}
 
-      <AddItem full={closet.used >= closet.cap} onAdded={reload} />
+      <AddItem full={full} onAdded={reload} />
+      <button type="button" className="secondary" disabled={full} onClick={() => setCapturing(true)}>
+        Rapid capture
+      </button>
+
+      {capturing && (
+        <RapidCapture
+          room={closet.cap - closet.used}
+          onSaved={reload}
+          onDone={() => {
+            setCapturing(false)
+            reload()
+          }}
+        />
+      )}
 
       {closet.items.length === 0 ? (
         <p className="hint empty">Your closet is empty. Snap your first item.</p>

@@ -45,7 +45,7 @@ The database is the source of truth for the rules, the same way a Kubernetes Res
 ## Data model (Phase 1)
 
 - **`closet_settings`**: one row per user. `mode` (`strict` or `flex`, default `flex`), `hanger_limit` (fixed at 100), `flex_overflow` (default 10, max 10). Created automatically with the first item.
-- **`items`**: `photo_path` (required), then optional `name`, `brand`, `color`, `tag_size`, `us_size`, `source`, `acquired_on`, `modifications`, `notes`. Removal sets `removed_at` and `exit_reason`; the row stays, so you have a history of what left and how.
+- **`items`**: `photo_path` (required), then optional `name`, `brand`, `color`, `tag_size`, `us_size`, `source`, `acquired_on`, `notes`. Removal sets `removed_at` and `exit_reason`; the row stays, so you have a history of what left and how.
 - **`closet_status`** (view): `hangers_used`, `hard_cap` and `mode` for the counter.
 
 ### The cap trigger
@@ -86,10 +86,10 @@ The home screen after sign-in. The counter reads `closet_status` (used, limit, m
 
 Tap a hanger in the grid to open its photo and details on a full-screen sheet.
 
-- **Fields:** name, brand, color, tag size (as printed), US size, where from, rough date, modifications and notes. All optional.
+- **Fields:** name, brand, color, tag size (as printed), US size, where from, rough date and notes. All optional.
 - **Rough date:** the form takes a month and year and stores the 1st of that month.
 - **Saving:** only changed fields are sent, and blank is stored as null. Close asks before throwing away unsaved changes.
-- **US size:** typed by you, with common sizes suggested. Auto-converting tag sizes is a later idea.
+- **Dropdowns:** US size and color are dropdowns with an "Other…" box for anything off the list. Auto-converting tag sizes is a later idea.
 
 ## Photos
 

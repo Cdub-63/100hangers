@@ -9,7 +9,6 @@ export const ITEM_FIELDS = [
   'us_size',
   'source',
   'acquired_on',
-  'modifications',
   'notes',
 ] as const
 

@@ -27,7 +27,7 @@ Done when every hanger is in and the counter matches the real closet. Each step 
 | 13 | Capture every hanger you own | data |
 | 14 | Enrich the details over a few sittings | data |
 
-Already done in the starter: the Phase 1 schema (photo-only add, Strict/Flex +10 cap, exit logging, tag size plus US size, RLS, private photo bucket), the PWA shell, CI, and the Pages deploy workflow.
+Already done in the starter: the Phase 1 schema (photo-only add, Strict/Flex +10 cap, exit logging, US size, RLS, private photo bucket), the PWA shell, CI, and the Pages deploy workflow.
 
 ## Later phases (epics, broken up when their turn comes)
 

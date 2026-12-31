@@ -39,13 +39,14 @@ The database is the source of truth for the rules, the same way a Kubernetes Res
 | Flex: up to 10 extra (110 max), nagging the whole time over 100. | Trigger rejects 111; app shows the nag |
 | No overflow deadline, but staying over 100 is annoying. | App (banner, nag on open) |
 | Every exit is logged: donated, sold, traded, gifted, trashed. | `items_exit_logged` check: `removed_at` and `exit_reason` go together |
-| Sizes keep the tag size as printed plus a US equivalent. | `items.tag_size` and `items.us_size` |
+| Size is the US size. A tag size field can come back when it's needed. | `items.us_size` |
+| Fields stay minimal: only what you'd actually fill in. | The schema and the edit sheet |
 | Only you can see your closet. | Row Level Security on every table and the photo bucket |
 
 ## Data model (Phase 1)
 
 - **`closet_settings`**: one row per user. `mode` (`strict` or `flex`, default `flex`), `hanger_limit` (fixed at 100), `flex_overflow` (default 10, max 10). Created automatically with the first item.
-- **`items`**: `photo_path` (required), then optional `name`, `brand`, `color`, `tag_size`, `us_size`, `source`, `acquired_on`, `notes`. Removal sets `removed_at` and `exit_reason`; the row stays, so you have a history of what left and how.
+- **`items`**: `photo_path` (required), then optional `name`, `brand`, `color`, `us_size`, `condition` (new, good, falling_apart), `acquired_on`, `notes`. Removal sets `removed_at` and `exit_reason`; the row stays, so you have a history of what left and how.
 - **`closet_status`** (view): `hangers_used`, `hard_cap` and `mode` for the counter.
 
 ### The cap trigger
@@ -86,10 +87,10 @@ The home screen after sign-in. The counter reads `closet_status` (used, limit, m
 
 Tap a hanger in the grid to open its photo and details on a full-screen sheet.
 
-- **Fields:** name, brand, color, tag size (as printed), US size, where from, rough date and notes. All optional.
+- **Fields:** name, brand, color, US size, condition, rough date and notes. All optional. Kept minimal on purpose: Notes catches the rest.
 - **Rough date:** the form takes a month and year and stores the 1st of that month.
 - **Saving:** only changed fields are sent, and blank is stored as null. Close asks before throwing away unsaved changes.
-- **Dropdowns:** US size and color are dropdowns with an "Other…" box for anything off the list. Auto-converting tag sizes is a later idea.
+- **Dropdowns:** US size and color have an "Other…" box for anything off the list. Condition is New, Used but good or Falling apart, so worn pieces can be flagged for replacement later (Phase 4, #30).
 
 ## Photos
 

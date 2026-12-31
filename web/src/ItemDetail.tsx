@@ -54,6 +54,13 @@ const COLORS = [
 ]
 const OTHER = '__other'
 
+// Stored as short keys so the labels can change without touching the data.
+const CONDITIONS = [
+  ['new', 'New'],
+  ['good', 'Used but good'],
+  ['falling_apart', 'Falling apart'],
+] as const
+
 // A dropdown for the common answers, with "Other…" for anything off the list
 // (pants like 33x34, a suit like 44XL, a color like "Sage"). A saved value that isn't
 // on the list opens straight into the typed box, so nothing you saved disappears.
@@ -185,22 +192,23 @@ export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
             <PickField label="Color" options={COLORS} value={form.color} onChange={set('color')} />
           </div>
           <div className="pair">
-            <label>
-              Tag size
-              <input {...field('tag_size')} />
-            </label>
             <PickField label="US size" options={US_SIZES} value={form.us_size} onChange={set('us_size')} />
-          </div>
-          <div className="pair">
             <label>
-              Where from
-              <input {...field('source')} />
-            </label>
-            <label>
-              Got it around
-              <input type="month" {...field('acquired_on')} />
+              Condition
+              <select {...field('condition')}>
+                <option value="" />
+                {CONDITIONS.map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
+          <label>
+            Got it around
+            <input type="month" {...field('acquired_on')} />
+          </label>
           <label>
             Notes
             <textarea rows={3} {...field('notes')} />

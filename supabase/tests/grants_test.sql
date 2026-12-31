@@ -3,7 +3,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(10);
 
 select ok(has_table_privilege('authenticated', 'public.items', 'select'),
   'Signed-in users can read items (RLS still limits rows to their own)');
@@ -15,6 +15,10 @@ select ok(has_table_privilege('authenticated', 'public.items', 'insert'),
   'Signed-in users can add items (RLS and the cap trigger still apply)');
 select ok(has_column_privilege('authenticated', 'public.items', 'brand', 'update'),
   'Signed-in users can edit an item''s details');
+select ok(has_column_privilege('authenticated', 'public.items', 'condition', 'update'),
+  'Signed-in users can set an item''s condition');
+select col_has_check('public', 'items', 'condition',
+  'Condition only takes New, Used but good or Falling apart');
 select ok(not has_column_privilege('authenticated', 'public.items', 'photo_path', 'update'),
   'Signed-in users cannot repoint an item''s photo');
 select ok(not has_column_privilege('authenticated', 'public.items', 'removed_at', 'update'),

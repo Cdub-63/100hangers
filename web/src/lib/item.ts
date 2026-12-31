@@ -5,11 +5,9 @@ export const ITEM_FIELDS = [
   'name',
   'brand',
   'color',
-  'tag_size',
   'us_size',
-  'source',
+  'condition',
   'acquired_on',
-  'modifications',
   'notes',
 ] as const
 

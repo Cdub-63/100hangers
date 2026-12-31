@@ -30,6 +30,80 @@ function changedFields(before: Form, after: Form): Partial<ItemDetails> {
 }
 
 const US_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']
+const COLORS = [
+  'Black',
+  'White',
+  'Cream',
+  'Gray',
+  'Charcoal',
+  'Navy',
+  'Blue',
+  'Light blue',
+  'Green',
+  'Olive',
+  'Brown',
+  'Tan',
+  'Beige',
+  'Burgundy',
+  'Red',
+  'Pink',
+  'Purple',
+  'Yellow',
+  'Orange',
+  'Multi',
+]
+const OTHER = '__other'
+
+// Stored as short keys so the labels can change without touching the data.
+const CONDITIONS = [
+  ['new', 'New'],
+  ['good', 'Used but good'],
+  ['falling_apart', 'Falling apart'],
+] as const
+
+// A dropdown for the common answers, with "Other…" for anything off the list
+// (pants like 33x34, a suit like 44XL, a color like "Sage"). A saved value that isn't
+// on the list opens straight into the typed box, so nothing you saved disappears.
+function PickField({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string
+  options: string[]
+  value: string
+  onChange: (v: string) => void
+}) {
+  const [custom, setCustom] = useState(value !== '' && !options.includes(value))
+  return (
+    <label>
+      {label}
+      <select
+        value={custom ? OTHER : value}
+        onChange={(e) => {
+          const v = e.target.value
+          if (v === OTHER) {
+            setCustom(true)
+            onChange('')
+          } else {
+            setCustom(false)
+            onChange(v)
+          }
+        }}
+      >
+        <option value="" />
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+        <option value={OTHER}>Other…</option>
+      </select>
+      {custom && <input aria-label={`${label}, typed`} autoFocus value={value} onChange={(e) => onChange(e.target.value)} />}
+    </label>
+  )
+}
 
 // Tap a hanger in the grid: its photo up top, the details below, Save to keep them.
 export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
@@ -76,6 +150,8 @@ export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
     }
   }
 
+  const set = (key: keyof Form) => (v: string) => setForm((f) => (f ? { ...f, [key]: v } : f))
+
   const field = (key: keyof Form) => ({
     value: form?.[key] ?? '',
     onChange: (e: { target: { value: string } }) => setForm((f) => (f ? { ...f, [key]: e.target.value } : f)),
@@ -113,39 +189,25 @@ export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
               Brand
               <input {...field('brand')} />
             </label>
-            <label>
-              Color
-              <input {...field('color')} />
-            </label>
+            <PickField label="Color" options={COLORS} value={form.color} onChange={set('color')} />
           </div>
           <div className="pair">
+            <PickField label="US size" options={US_SIZES} value={form.us_size} onChange={set('us_size')} />
             <label>
-              Tag size
-              <input {...field('tag_size')} />
-            </label>
-            <label>
-              US size
-              <input list="us-sizes" {...field('us_size')} />
-            </label>
-          </div>
-          <datalist id="us-sizes">
-            {US_SIZES.map((s) => (
-              <option key={s} value={s} />
-            ))}
-          </datalist>
-          <div className="pair">
-            <label>
-              Where from
-              <input {...field('source')} />
-            </label>
-            <label>
-              Got it around
-              <input type="month" {...field('acquired_on')} />
+              Condition
+              <select {...field('condition')}>
+                <option value="" />
+                {CONDITIONS.map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
           <label>
-            Modifications
-            <textarea rows={2} {...field('modifications')} />
+            Got it around
+            <input type="month" {...field('acquired_on')} />
           </label>
           <label>
             Notes

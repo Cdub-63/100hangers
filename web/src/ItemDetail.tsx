@@ -106,26 +106,26 @@ export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
         <form id="item-form" className="detail-form" onSubmit={onSubmit}>
           <label>
             Name
-            <input placeholder="White waffle knit" {...field('name')} />
+            <input {...field('name')} />
           </label>
           <div className="pair">
             <label>
               Brand
-              <input placeholder="Uniqlo" {...field('brand')} />
+              <input {...field('brand')} />
             </label>
             <label>
               Color
-              <input placeholder="White" {...field('color')} />
+              <input {...field('color')} />
             </label>
           </div>
           <div className="pair">
             <label>
               Tag size
-              <input placeholder="As printed: 50, M, 16.5" {...field('tag_size')} />
+              <input {...field('tag_size')} />
             </label>
             <label>
               US size
-              <input list="us-sizes" placeholder="L" {...field('us_size')} />
+              <input list="us-sizes" {...field('us_size')} />
             </label>
           </div>
           <datalist id="us-sizes">
@@ -136,7 +136,7 @@ export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
           <div className="pair">
             <label>
               Where from
-              <input placeholder="Store, gift, thrift" {...field('source')} />
+              <input {...field('source')} />
             </label>
             <label>
               Got it around
@@ -145,7 +145,7 @@ export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
           </div>
           <label>
             Modifications
-            <textarea rows={2} placeholder="Hemmed, taken in" {...field('modifications')} />
+            <textarea rows={2} {...field('modifications')} />
           </label>
           <label>
             Notes

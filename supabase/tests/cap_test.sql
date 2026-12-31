@@ -14,6 +14,11 @@ insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'flex@test.local'),
   ('22222222-2222-2222-2222-222222222222', 'strict@test.local');
 
+-- Removing an item ships with #11, which will grant these two columns for real.
+-- Until then, grant them inside this test only (it rolls back), so the exit rules
+-- below are still proven as the app would hit them.
+grant update (removed_at, exit_reason) on public.items to authenticated;
+
 -- From here on we are the app: the `authenticated` role, so RLS applies.
 set local role authenticated;
 

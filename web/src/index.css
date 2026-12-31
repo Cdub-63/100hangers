@@ -327,7 +327,16 @@ button.link {
 .detail-form textarea {
   color: #f5f5f5;
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
+}
+
+/* iOS draws the month picker as a native pill that ignores width and spills past its column. */
+.detail-form input[type='month'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 48px;
+  text-align: left;
 }
 
 .detail-form textarea {

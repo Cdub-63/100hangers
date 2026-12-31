@@ -59,6 +59,13 @@ flowchart LR
 - **Live grid:** the grid behind refreshes after each saved photo, so tapping **Done** early is safe.
 - **No camera:** if the camera is blocked or missing, **Pick photos** takes a batch from the photo library into the same queue.
 
+## One edit, start to finish
+
+1. You tap a hanger. The sheet reuses the grid's signed photo link and reads that item's details.
+2. You change a few fields and tap **Save**. The app sends only what changed, as one update to that row.
+3. The column grant only lets the app touch detail fields, RLS checks the row is yours, and the `updated_at` trigger stamps it.
+4. The sheet closes and the grid reloads.
+
 ## Staying on the latest version
 
 The app is a PWA, so a service worker caches it on your phone. On every return to the foreground, the app asks GitHub Pages for a newer version and reloads itself if there is one, because iOS rarely checks on its own.

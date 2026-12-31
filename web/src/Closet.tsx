@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import AddItem from './AddItem'
+import ItemDetail from './ItemDetail'
 import { useCloset } from './lib/useCloset'
 import RapidCapture from './RapidCapture'
 
@@ -7,6 +8,7 @@ import RapidCapture from './RapidCapture'
 export default function Closet() {
   const { closet, error, reload } = useCloset()
   const [capturing, setCapturing] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
 
   if (error) {
     return (
@@ -54,17 +56,28 @@ export default function Closet() {
         />
       )}
 
+      {openId && (
+        <ItemDetail
+          id={openId}
+          photoUrl={closet.items.find((i) => i.id === openId)?.photoUrl ?? null}
+          onSaved={reload}
+          onClose={() => setOpenId(null)}
+        />
+      )}
+
       {closet.items.length === 0 ? (
         <p className="hint empty">Your closet is empty. Snap your first item.</p>
       ) : (
         <ul className="grid">
           {closet.items.map((item) => (
             <li key={item.id}>
-              {item.photoUrl ? (
-                <img src={item.photoUrl} alt={item.name ?? 'Closet item'} loading="lazy" decoding="async" />
-              ) : (
-                <div className="missing">No photo</div>
-              )}
+              <button type="button" className="tile" onClick={() => setOpenId(item.id)}>
+                {item.photoUrl ? (
+                  <img src={item.photoUrl} alt={item.name ?? 'Closet item'} loading="lazy" decoding="async" />
+                ) : (
+                  <div className="missing">No photo</div>
+                )}
+              </button>
             </li>
           ))}
         </ul>

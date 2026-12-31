@@ -72,7 +72,7 @@ Passwordless email sign-in through Supabase Auth, with sign-ups off, so only acc
 
 ### Table grants
 
-This project doesn't give new tables to the API roles automatically. Each migration that adds a table the app uses also grants `authenticated` exactly what the app does with it (today: read). RLS then limits it to your own rows.
+This project doesn't give new tables to the API roles automatically. Each migration that adds a table the app uses also grants `authenticated` exactly what the app does with it. Today that's read, add, and edit the detail columns of `items` (a column grant, so the photo and removal columns stay locked). RLS then limits it to your own rows.
 
 ## Closet grid
 
@@ -81,6 +81,15 @@ The home screen after sign-in. The counter reads `closet_status` (used, limit, m
 - **Counter:** shows used against 100, with the mode's hard stop under it. Over 100 in Flex, a nag shows how many over.
 - **No items yet:** there's no `closet_settings` row until the first item, so the app falls back to Flex and 110.
 - **Photo links** last an hour. The app refetches when it comes back to the foreground, so a home screen app left open gets fresh links.
+
+## Item detail
+
+Tap a hanger in the grid to open its photo and details on a full-screen sheet.
+
+- **Fields:** name, brand, color, tag size (as printed), US size, where from, rough date, modifications and notes. All optional.
+- **Rough date:** the form takes a month and year and stores the 1st of that month.
+- **Saving:** only changed fields are sent, and blank is stored as null. Close asks before throwing away unsaved changes.
+- **US size:** typed by you, with common sizes suggested. Auto-converting tag sizes is a later idea.
 
 ## Photos
 

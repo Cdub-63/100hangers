@@ -374,3 +374,39 @@ button.link {
 .detail-form select + input {
   margin-top: 6px;
 }
+
+/* Remove sits below the form, away from Save, so it's never hit by accident. */
+.remove {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid #222;
+  display: grid;
+  gap: 12px;
+}
+
+.remove p {
+  margin: 0;
+  color: #9a9a9a;
+}
+
+button.danger {
+  background: none;
+  color: #ff7b72;
+  border: 1px solid #5a2a27;
+}
+
+.remove .reasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.remove .reasons button {
+  background: #1b1b1b;
+  color: inherit;
+  border: 1px solid #333;
+}
+
+.remove button.link {
+  text-align: center;
+}

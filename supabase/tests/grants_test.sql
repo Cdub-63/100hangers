@@ -21,8 +21,9 @@ select col_has_check('public', 'items', 'condition',
   'Condition only takes New, Used but good or Falling apart');
 select ok(not has_column_privilege('authenticated', 'public.items', 'photo_path', 'update'),
   'Signed-in users cannot repoint an item''s photo');
-select ok(not has_column_privilege('authenticated', 'public.items', 'removed_at', 'update'),
-  'Signed-in users cannot remove an item yet (that ships with #11)');
+select ok(has_column_privilege('authenticated', 'public.items', 'removed_at', 'update')
+  and has_column_privilege('authenticated', 'public.items', 'exit_reason', 'update'),
+  'Signed-in users can remove an item and log how it left');
 select is(
   (select allowed_mime_types from storage.buckets where id = 'item-photos'),
   array['image/jpeg'],

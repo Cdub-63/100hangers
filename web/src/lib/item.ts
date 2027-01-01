@@ -30,3 +30,25 @@ export async function saveItemDetails(id: string, changes: Partial<ItemDetails>)
   const { error } = await supabase.from('items').update(changes).eq('id', id)
   if (error) throw error
 }
+
+// How an item can leave the closet. Matches the exit_reason enum in the database.
+export const EXIT_REASONS = [
+  ['donated', 'Donated'],
+  ['sold', 'Sold'],
+  ['traded', 'Traded'],
+  ['gifted', 'Gifted'],
+  ['trashed', 'Trashed'],
+] as const
+
+export type ExitReason = (typeof EXIT_REASONS)[number][0]
+
+// Takes an item off its hanger. The row stays for history; the counter drops because
+// closet_status only counts rows with no removed_at. The database requires a reason.
+export async function removeItem(id: string, reason: ExitReason): Promise<void> {
+  if (!supabase) throw new Error('No Supabase keys')
+  const { error } = await supabase
+    .from('items')
+    .update({ removed_at: new Date().toISOString(), exit_reason: reason })
+    .eq('id', id)
+  if (error) throw error
+}

@@ -73,7 +73,7 @@ Passwordless email sign-in through Supabase Auth, with sign-ups off, so only acc
 
 ### Table grants
 
-This project doesn't give new tables to the API roles automatically. Each migration that adds a table the app uses also grants `authenticated` exactly what the app does with it. Today that's read, add, and edit the detail columns of `items` (a column grant, so the photo and removal columns stay locked). RLS then limits it to your own rows.
+This project doesn't give new tables to the API roles automatically. Each migration that adds a table the app uses also grants `authenticated` exactly what the app does with it. Today that's read, add, and edit the detail columns of `items`, and set `removed_at` and `exit_reason` to remove one (column grants, so the photo column stays locked). RLS then limits it to your own rows.
 
 ## Closet grid
 
@@ -91,6 +91,7 @@ Tap a hanger in the grid to open its photo and details on a full-screen sheet.
 - **Rough date:** the form takes a month and year and stores the 1st of that month.
 - **Saving:** only changed fields are sent, and blank is stored as null. Close asks before throwing away unsaved changes.
 - **Dropdowns:** US size and color have an "Other…" box for anything off the list. Condition is New, Used but good or Falling apart, so worn pieces can be flagged for replacement later (Phase 4, #30).
+- **Removing:** **Remove from closet** at the bottom asks how it left (donated, sold, traded, gifted or trashed). Picking one is the confirmation. The row stays for history and the counter drops by one.
 
 ## Photos
 

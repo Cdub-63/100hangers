@@ -1,5 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { fetchItemDetails, ITEM_FIELDS, saveItemDetails, type ItemDetails } from './lib/item'
+import {
+  EXIT_REASONS,
+  fetchItemDetails,
+  ITEM_FIELDS,
+  removeItem,
+  saveItemDetails,
+  type ExitReason,
+  type ItemDetails,
+} from './lib/item'
 
 type Props = {
   id: string
@@ -111,6 +119,7 @@ export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
   const [form, setForm] = useState<Form | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [removing, setRemoving] = useState(false)
 
   useEffect(() => {
     let current = true
@@ -142,6 +151,20 @@ export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
     setError(null)
     try {
       await saveItemDetails(id, changes)
+      onSaved()
+      onClose()
+    } catch (err) {
+      setError((err as { message?: string })?.message ?? String(err))
+      setBusy(false)
+    }
+  }
+
+  // Picking how it left is the confirmation: one tap removes it and frees the hanger.
+  async function onRemove(reason: ExitReason) {
+    setBusy(true)
+    setError(null)
+    try {
+      await removeItem(id, reason)
       onSaved()
       onClose()
     } catch (err) {
@@ -214,6 +237,30 @@ export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
             <textarea rows={3} {...field('notes')} />
           </label>
         </form>
+      )}
+
+      {form && (
+        <div className="remove">
+          {!removing ? (
+            <button type="button" className="danger" disabled={busy} onClick={() => setRemoving(true)}>
+              Remove from closet
+            </button>
+          ) : (
+            <>
+              <p>How did it leave?</p>
+              <div className="reasons">
+                {EXIT_REASONS.map(([key, label]) => (
+                  <button key={key} type="button" disabled={busy} onClick={() => onRemove(key)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="link" disabled={busy} onClick={() => setRemoving(false)}>
+                Cancel
+              </button>
+            </>
+          )}
+        </div>
       )}
     </div>
   )

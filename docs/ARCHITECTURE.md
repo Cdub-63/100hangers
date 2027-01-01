@@ -66,6 +66,13 @@ flowchart LR
 3. The column grant only lets the app touch detail fields, RLS checks the row is yours, and the `updated_at` trigger stamps it.
 4. The sheet closes and the grid reloads.
 
+## One removal, start to finish
+
+1. On the item sheet you tap **Remove from closet**, then how it left.
+2. The app sends one update: `removed_at` now and the `exit_reason`. The column grant allows only these two plus the detail fields.
+3. The `items_exit_logged` check makes sure a reason came with it, and RLS checks the row is yours.
+4. The grid reloads. `closet_status` only counts rows with no `removed_at`, so the counter drops and a hanger is free.
+
 ## Staying on the latest version
 
 The app is a PWA, so a service worker caches it on your phone. On every return to the foreground, the app asks GitHub Pages for a newer version and reloads itself if there is one, because iOS rarely checks on its own.

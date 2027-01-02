@@ -84,9 +84,94 @@ button.link {
   color: #ff7b72;
 }
 
-.nag {
+/* Over 100: stays pinned to the top while you scroll the grid. */
+.over-banner {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f0b429;
+  color: #111;
+  font-weight: 600;
+}
+
+.over-banner button {
+  padding: 8px 12px;
+  background: #111;
+  color: #f5f5f5;
+}
+
+.mode {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.mode button {
+  flex: 1;
+  padding: 8px;
+  background: #1b1b1b;
+  color: #9a9a9a;
+  border: 1px solid #333;
+}
+
+.mode button[aria-pressed='true'] {
+  background: #f5f5f5;
+  color: #111;
+}
+
+/* At the hard cap: the database's message in place of the add buttons. */
+.full {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ff7b72;
+}
+
+.full p {
+  margin: 0 0 12px;
+  color: #ff7b72;
+  font-weight: 600;
+}
+
+.full button {
+  width: 100%;
+}
+
+.picking {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
   color: #f0b429;
   font-weight: 600;
+}
+
+/* The nag each time the app opens over 100. */
+.nag-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+  background: rgba(17, 17, 17, 0.96);
+  text-align: center;
+}
+
+.nag-sheet .counter {
+  color: #f0b429;
+}
+
+.nag-sheet button.link {
+  text-align: center;
 }
 
 .grid {

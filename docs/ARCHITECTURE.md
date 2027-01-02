@@ -73,6 +73,12 @@ flowchart LR
 3. The `items_exit_logged` check makes sure a reason came with it, and RLS checks the row is yours.
 4. The grid reloads. `closet_status` only counts rows with no `removed_at`, so the counter drops and a hanger is free.
 
+## Staying at 100
+
+- **Banner and nag:** both live only in the app, from the `closet_status` counter. The nag counts as "opening" on a cold start or after 30 seconds in the background.
+- **Full:** the app shows the trigger's own message before you tap, and the trigger still says no if an add gets through.
+- **Mode switch:** one upsert on `closet_settings` with just `mode`. The column grant allows nothing else, and `enforce_strict_switch()` refuses Strict over 100, holding the same per-user lock as the cap trigger so a switch and an add can't race.
+
 ## Staying on the latest version
 
 The app is a PWA, so a service worker caches it on your phone. On every return to the foreground, the app asks GitHub Pages for a newer version and reloads itself if there is one, because iOS rarely checks on its own.

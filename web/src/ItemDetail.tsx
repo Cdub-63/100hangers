@@ -14,6 +14,7 @@ type Props = {
   photoUrl: string | null
   onClose: () => void
   onSaved: () => void
+  startRemoving?: boolean // opened from "Remove an item": jump straight to how it left
 }
 
 // Text in the form is always a string; blank in the form is null in the database.
@@ -114,12 +115,12 @@ function PickField({
 }
 
 // Tap a hanger in the grid: its photo up top, the details below, Save to keep them.
-export default function ItemDetail({ id, photoUrl, onClose, onSaved }: Props) {
+export default function ItemDetail({ id, photoUrl, onClose, onSaved, startRemoving = false }: Props) {
   const [saved, setSaved] = useState<Form | null>(null)
   const [form, setForm] = useState<Form | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [removing, setRemoving] = useState(false)
+  const [removing, setRemoving] = useState(startRemoving)
 
   useEffect(() => {
     let current = true

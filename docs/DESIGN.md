@@ -57,7 +57,7 @@ The database is the source of truth for the rules, the same way a Kubernetes Res
 2. Reads the mode and computes the hard cap (100 or 110).
 3. Counts active hangers and raises `Closet is full. Trade something out first.` if adding one would go over.
 
-The app shows that message as is. Tested against Postgres 16: photo-only insert, Flex blocks 111, Strict blocks 101, restore at the cap is blocked, removal without a reason is blocked, and a second user sees nothing.
+The app shows that message as is. Tested against Postgres 16: photo-only insert, Flex blocks 111, Strict blocks 101, restore at the cap is blocked, removal without a reason is blocked, switching to Strict over 100 is blocked, and a second user sees nothing.
 
 ### Functions and the API
 
@@ -73,13 +73,17 @@ Passwordless email sign-in through Supabase Auth, with sign-ups off, so only acc
 
 ### Table grants
 
-This project doesn't give new tables to the API roles automatically. Each migration that adds a table the app uses also grants `authenticated` exactly what the app does with it. Today that's read, add, and edit the detail columns of `items`, and set `removed_at` and `exit_reason` to remove one (column grants, so the photo column stays locked). RLS then limits it to your own rows.
+This project doesn't give new tables to the API roles automatically. Each migration that adds a table the app uses also grants `authenticated` exactly what the app does with it. Today that's read, add, and edit the detail columns of `items`, set `removed_at` and `exit_reason` to remove one, and set `closet_settings.mode` (column grants, so the photo column, the 100 and the +10 stay locked). RLS then limits it to your own rows.
 
 ## Closet grid
 
 The home screen after sign-in. The counter reads `closet_status` (used, limit, mode, hard cap). The grid reads your active `items`, newest first, and signs every photo path in one request.
 
-- **Counter:** shows used against 100, with the mode's hard stop under it. Over 100 in Flex, a nag shows how many over.
+- **Counter:** shows used against 100, with a Strict / Flex switch under it.
+- **Switching to Strict** while over 100 is refused by a trigger ("Too many hangers for Strict. Remove 4 first."), since Strict is a hard 100.
+- **Over 100 (Flex):** a yellow banner stays pinned to the top, and a full-screen nag shows each time the app opens (a cold start, or back after 30 seconds away).
+- **At the hard cap:** the add buttons give way to the database's message, "Closet is full. Trade something out first.", and **Remove an item**.
+- **Remove an item:** the next tile you tap opens straight to how it left.
 - **No items yet:** there's no `closet_settings` row until the first item, so the app falls back to Flex and 110.
 - **Photo links** last an hour. The app refetches when it comes back to the foreground, so a home screen app left open gets fresh links.
 

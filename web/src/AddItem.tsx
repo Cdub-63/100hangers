@@ -19,6 +19,8 @@ export default function AddItem({ full, onAdded }: { full: boolean; onAdded: () 
       onAdded()
     } catch (err) {
       setError((err as { message?: string })?.message ?? String(err))
+      // The cap said no: reload so the closet shows it's full and offers Remove.
+      if ((err as { code?: string })?.code === 'P0001') onAdded()
     } finally {
       setBusy(false)
     }
